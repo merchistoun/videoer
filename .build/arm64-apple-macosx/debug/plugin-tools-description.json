@@ -56,6 +56,14 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift"
         },
         {
@@ -99,6 +107,8 @@
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine.swift.o",
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput.swift.o",
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.swift.o",
+        "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.swift.o",
+        "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.swift.o",
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swift.o",
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView.swift.o",
         "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView.swift.o",
@@ -198,6 +208,14 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swift.o"
         },
         {
@@ -235,6 +253,8 @@
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/RecorderEngine.swift",
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/StreamOutput.swift",
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/InputMonitor.swift",
+        "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift",
+        "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift",
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift",
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/ContentView.swift",
         "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/DrawingOverlayView.swift",
@@ -265,6 +285,8 @@
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/RecorderEngine.swift",
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/StreamOutput.swift",
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/InputMonitor.swift",
+      "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift",
+      "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift",
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift",
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/ContentView.swift",
       "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/DrawingOverlayView.swift",
@@ -403,6 +425,14 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift"
         },
         {
@@ -449,6 +479,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swift.o"
         },
         {
@@ -466,6 +500,10 @@
         {
           "kind" : "file",
           "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.swift.o"
         },
         {
           "kind" : "file",

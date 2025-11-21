@@ -22,8 +22,8 @@ class CameraManager: NSObject, ObservableObject {
     
     override init() {
         super.init()
-        checkPermission()
         discoverCameras()
+        checkPermission()
     }
     
     private func discoverCameras() {
@@ -44,12 +44,17 @@ class CameraManager: NSObject, ObservableObject {
     private func checkPermission() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
-            setupSession()
+            // Only setup if we have a selected camera
+            if selectedCamera != nil {
+                setupSession()
+            }
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { granted in
                 if granted {
                     DispatchQueue.main.async {
-                        self.setupSession()
+                        if self.selectedCamera != nil {
+                            self.setupSession()
+                        }
                     }
                 } else {
                     self.logger.error("Camera permission denied")

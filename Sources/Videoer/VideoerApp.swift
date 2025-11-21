@@ -9,9 +9,8 @@ struct VideoerApp: App {
             ContentView()
                 .environmentObject(appManager)
                 .environmentObject(appManager.recorderEngine)
-                .environmentObject(appManager.cameraManager)
-                .onAppear {
-                    appManager.showOverlay()
+                .task {
+                    await appManager.recorderEngine.refreshAvailableContent()
                 }
         }
         .windowStyle(.hiddenTitleBar)

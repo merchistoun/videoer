@@ -6,9 +6,11 @@ class InputMonitor: ObservableObject {
     @Published var dragPath: [CGPoint] = []
     @Published var isDragging: Bool = false
     @Published var isEnabled: Bool = false
+    @Published var isShiftHeld: Bool = false
     
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private var flagsMonitor: Any?
     private let logger = Logger(subsystem: "com.merchistoun.Videoer", category: "InputMonitor")
     
     func start() {
@@ -39,6 +41,16 @@ class InputMonitor: ObservableObject {
         self.runLoopSource = runLoopSource
         self.isEnabled = true
         
+        // Monitor Shift key
+        flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            self?.handleFlagsChanged(event)
+        }
+        
+        NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            self?.handleFlagsChanged(event)
+            return event
+        }
+        
         logger.info("Input monitor started")
     }
     
@@ -49,27 +61,44 @@ class InputMonitor: ObservableObject {
                 CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
             }
         }
+        
+        if let flagsMonitor = flagsMonitor {
+            NSEvent.removeMonitor(flagsMonitor)
+        }
+        
         eventTap = nil
         runLoopSource = nil
+        flagsMonitor = nil
         isEnabled = false
+    }
+    
+    private func handleFlagsChanged(_ event: NSEvent) {
+        let newShiftState = event.modifierFlags.contains(.shift)
+        DispatchQueue.main.async {
+            self.isShiftHeld = newShiftState
+            // Clear drawing when Shift is released
+            if !newShiftState {
+                self.dragPath = []
+                self.clickPosition = nil
+                self.isDragging = false
+            }
+        }
     }
     
     private func handle(event: CGEvent, type: CGEventType) {
         let location = event.location
         
         DispatchQueue.main.async {
+            // Only handle drawing if Shift is held
+            guard self.isShiftHeld else {
+                return
+            }
+            
             switch type {
             case .leftMouseDown:
                 self.clickPosition = location
                 self.isDragging = false
                 self.dragPath = [location]
-                
-                // Auto-hide click after a delay
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    if self.clickPosition == location {
-                        self.clickPosition = nil
-                    }
-                }
                 
             case .leftMouseDragged:
                 self.isDragging = true
@@ -77,13 +106,12 @@ class InputMonitor: ObservableObject {
                 
             case .leftMouseUp:
                 self.isDragging = false
-                // Keep path for a moment or clear?
-                // Requirement: "highlighted as if drawing on the screen"
-                // Usually this means the trail stays for a bit or fades.
-                
-                // Let's clear it after a delay
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    self.dragPath = []
+                // Keep path visible briefly after mouse up while Shift is still held
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    if !self.isShiftHeld {
+                        self.dragPath = []
+                        self.clickPosition = nil
+                    }
                 }
                 
             default:

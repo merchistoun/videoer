@@ -7,6 +7,7 @@ class StreamOutput: NSObject, SCStreamOutput {
     
     var movieWriter: MovieWriter?
     var cameraManager: CameraManager?
+    weak var recorderEngine: RecorderEngine?
     
     private let context = CIContext()
     private var frameCount = 0
@@ -26,46 +27,116 @@ class StreamOutput: NSObject, SCStreamOutput {
             return
         }
         
-        // If we have a camera frame, composite it
+        // Always create a copy to avoid race conditions with SCStream buffer pool
+        guard let originalPixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else {
+            return
+        }
+        
+        var newPixelBuffer: CVPixelBuffer?
+        let width = CVPixelBufferGetWidth(originalPixelBuffer)
+        let height = CVPixelBufferGetHeight(originalPixelBuffer)
+        let pixelFormat = CVPixelBufferGetPixelFormatType(originalPixelBuffer)
+        
+        CVPixelBufferCreate(
+            kCFAllocatorDefault,
+            width,
+            height,
+            pixelFormat,
+            [kCVPixelBufferCGImageCompatibilityKey as String: true,
+             kCVPixelBufferCGBitmapContextCompatibilityKey as String: true] as CFDictionary,
+            &newPixelBuffer
+        )
+        
+        guard let targetBuffer = newPixelBuffer else {
+            return
+        }
+        
+        // If we have a camera frame and camera is enabled, composite it
         if let cameraFrame = cameraManager?.currentFrame,
-           let screenPixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) {
+           let engine = recorderEngine,
+           engine.isCameraEnabled {
             
-            let screenImage = CIImage(cvPixelBuffer: screenPixelBuffer)
+            if frameCount == 1 {
+                print("🎥 COMPOSITING CAMERA: Enabled!")
+            }
             
-            // Scale camera frame to be smaller (e.g., 1/4 width)
-            let targetWidth = screenImage.extent.width * 0.25
+            // Perform compositing on the new buffer
+            let screenImage = CIImage(cvPixelBuffer: originalPixelBuffer)
+            
+            // Use scale from RecorderEngine
+            let targetWidth = screenImage.extent.width * engine.cameraOverlayScale
             let scale = targetWidth / cameraFrame.extent.width
             let scaledCamera = cameraFrame.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
             
-            // Position in bottom right with padding
-            let padding: CGFloat = 20
-            let x = screenImage.extent.width - scaledCamera.extent.width - padding
-            let y = padding // CIImage coordinates are bottom-left origin
+            // Convert normalized position (0-1) to pixel coordinates
+            // Note: CIImage uses bottom-left origin, position (0,0) = bottom-left, (1,1) = top-right
+            let x = engine.cameraOverlayPosition.x * screenImage.extent.width
+            let y = engine.cameraOverlayPosition.y * screenImage.extent.height
             
-            let positionedCamera = scaledCamera.transformed(by: CGAffineTransform(translationX: x, y: y))
+            // The positioning UI saves the CENTER of the camera, but CGAffineTransform translates
+            // the origin (bottom-left corner). Offset by half the camera dimensions to center it.
+            let cameraWidth = scaledCamera.extent.width
+            let cameraHeight = scaledCamera.extent.height
+            let centeredX = x - (cameraWidth / 2)
+            let centeredY = y - (cameraHeight / 2)
+            
+            if frameCount == 1 {
+                print("📍 Camera position: normalized(\(engine.cameraOverlayPosition.x), \(engine.cameraOverlayPosition.y)) -> pixels(\(x), \(y))")
+                print("   Screen size: \(screenImage.extent.width)x\(screenImage.extent.height)")
+                print("   Camera size: \(cameraWidth)x\(cameraHeight)")
+                print("   Centered at: (\(centeredX), \(centeredY))")
+            }
+            
+            let positionedCamera = scaledCamera.transformed(by: CGAffineTransform(translationX: centeredX, y: centeredY))
             
             // Composite
             let composited = positionedCamera.composited(over: screenImage)
             
-            // Render back to pixel buffer
-            // Note: We are rendering back to the SAME pixel buffer for efficiency if possible,
-            // but SC buffers might be read-only or pool-managed.
-            // Safest is to render to the same buffer if we can lock it, or a new one.
-            // For simplicity and performance, let's try rendering to the existing buffer.
-            // However, SC buffers are often CVPixelBufferPool backed and might be read-only.
-            // Let's check if we can write to it.
+            // Render to the new pixel buffer
+            context.render(composited, to: targetBuffer)
+        } else {
+            // No compositing - just copy the original buffer data
+            if frameCount == 1 {
+                print("📹 NO COMPOSITING: Camera disabled or no frame")
+                if let engine = recorderEngine {
+                    print("   isCameraEnabled: \(engine.isCameraEnabled)")
+                }
+                print("   hasCurrentFrame: \(cameraManager?.currentFrame != nil)")
+            }
             
-            // Actually, it's better to render to a new pixel buffer or use an intermediary.
-            // But creating a new CVPixelBuffer for every frame is expensive without a pool.
-            // For now, let's try rendering back to the input buffer if it's writable.
-            // If not, we might need a pool.
+            CVPixelBufferLockBaseAddress(originalPixelBuffer, .readOnly)
+            CVPixelBufferLockBaseAddress(targetBuffer, [])
             
-            // To avoid complex pool management for this MVP, let's try rendering to the screenPixelBuffer.
-            // If that fails or causes issues, we'll need a pool.
+            let srcData = CVPixelBufferGetBaseAddress(originalPixelBuffer)
+            let destData = CVPixelBufferGetBaseAddress(targetBuffer)
+            let bytesPerRow = CVPixelBufferGetBytesPerRow(originalPixelBuffer)
+            let totalBytes = bytesPerRow * height
             
-            context.render(composited, to: screenPixelBuffer)
+            memcpy(destData, srcData, totalBytes)
+            
+            CVPixelBufferUnlockBaseAddress(targetBuffer, [])
+            CVPixelBufferUnlockBaseAddress(originalPixelBuffer, .readOnly)
         }
         
-        writer.append(sampleBuffer)
+        // Create new CMSampleBuffer with the copied/composited pixel buffer
+        var newSampleBuffer: CMSampleBuffer?
+        var timingInfo = CMSampleTimingInfo()
+        timingInfo.presentationTimeStamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+        timingInfo.decodeTimeStamp = CMSampleBufferGetDecodeTimeStamp(sampleBuffer)
+        timingInfo.duration = CMSampleBufferGetDuration(sampleBuffer)
+        
+        if let formatDescription = CMSampleBufferGetFormatDescription(sampleBuffer) {
+            CMSampleBufferCreateReadyWithImageBuffer(
+                allocator: kCFAllocatorDefault,
+                imageBuffer: targetBuffer,
+                formatDescription: formatDescription,
+                sampleTiming: &timingInfo,
+                sampleBufferOut: &newSampleBuffer
+            )
+            
+            if let finalBuffer = newSampleBuffer {
+                writer.append(finalBuffer)
+            }
+        }
     }
 }

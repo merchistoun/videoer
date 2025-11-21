@@ -32,15 +32,28 @@ struct ContentView: View {
                     .pickerStyle(.menu)
                     .padding(.horizontal)
                     
-                    Toggle("Record Webcam", isOn: $recorderEngine.isCameraEnabled)
-                        .toggleStyle(.switch)
-                        .padding(.horizontal)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("Camera Overlay", isOn: $recorderEngine.isCameraEnabled)
+                            .toggleStyle(.switch)
+                        
+                        Text("Tip: Caps Lock also toggles camera (if Accessibility permissions granted)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        
+                        Button("Position Camera") {
+                            appManager.showCameraPositioning()
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .padding(.horizontal)
                 }
             }
             
             HStack {
                 Button(action: {
-                    recorderEngine.toggleRecording()
+                    Task {
+                        await recorderEngine.toggleRecording()
+                    }
                 }) {
                     Image(systemName: recorderEngine.isRecording ? "stop.circle.fill" : "record.circle.fill")
                         .resizable()
@@ -62,7 +75,7 @@ struct ContentView: View {
             .font(.caption)
             .padding(.bottom, 5)
             
-            Toggle("Enable Drawing", isOn: Binding(
+            Toggle("Enable Drawing (Hold Shift to draw)", isOn: Binding(
                 get: { appManager.inputMonitor.isEnabled },
                 set: { appManager.toggleDrawing($0) }
             ))

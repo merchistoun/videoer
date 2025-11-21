@@ -13,11 +13,15 @@ class RecorderEngine: ObservableObject {
     @Published var errorMessage: String?
     @Published var outputDirectory: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
     
+    // Camera overlay position (normalized coordinates 0-1, where 0,0 is bottom-left, 1,1 is top-right)
+    @Published var cameraOverlayPosition: CGPoint = CGPoint(x: 0.75, y: 0.1) // Default: bottom-right
+    @Published var cameraOverlayScale: CGFloat = 0.25 // Scale factor for camera size
+    
     private let logger = Logger(subsystem: "com.merchistoun.Videoer", category: "RecorderEngine")
     
-    func toggleRecording() {
+    func toggleRecording() async {
         if isRecording {
-            stopRecording()
+            await stopRecording()
         } else {
             startRecording()
         }
@@ -69,6 +73,7 @@ class RecorderEngine: ObservableObject {
     init() {
         audioRecorder.delegate = self
         streamOutput.cameraManager = cameraManager
+        streamOutput.recorderEngine = self
     }
     
     private func startRecording() {
@@ -85,6 +90,10 @@ class RecorderEngine: ObservableObject {
         configuration.height = display.height
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 60)
         configuration.queueDepth = 5
+        configuration.showsCursor = true
+        configuration.backgroundColor = .black
+        
+        // Explicitly set pixel format for H.264 compatibility
         configuration.pixelFormat = kCVPixelFormatType_32BGRA
         
         // Start MovieWriter
@@ -95,9 +104,12 @@ class RecorderEngine: ObservableObject {
             try movieWriter.start(outputURL: outputURL, width: display.width, height: display.height)
             streamOutput.movieWriter = movieWriter
             lastRecordingURL = outputURL
+            print("📹 RECORDING STARTED: \(outputURL.path)")
+            print("📹 Resolution: \(display.width)x\(display.height)")
         } catch {
             logger.error("Failed to start movie writer: \(error.localizedDescription)")
             errorMessage = "Failed to start recording: \(error.localizedDescription)"
+            print("❌ FAILED TO START: \(error.localizedDescription)")
             return
         }
         
@@ -115,11 +127,13 @@ class RecorderEngine: ObservableObject {
             
             stream?.startCapture { error in
                 if let error = error {
-                    self.logger.error("Failed to start capture: \(error.localizedDescription)")
+                    self.logger.error("Stream error: \(error.localizedDescription)")
                     DispatchQueue.main.async {
                         self.errorMessage = "Capture failed: \(error.localizedDescription)"
                         self.isRecording = false
-                        self.stopRecording() // Ensure cleanup
+                        Task {
+                            await self.stopRecording() // Ensure cleanup
+                        }
                     }
                 } else {
                     self.logger.info("Capture started")
@@ -135,14 +149,16 @@ class RecorderEngine: ObservableObject {
         }
     }
     
-    private func stopRecording() {
+    private func stopRecording() async {
         isRecording = false
         
-        stream?.stopCapture { error in
-            if let error = error {
-                self.logger.error("Failed to stop capture: \(error.localizedDescription)")
-            } else {
-                self.logger.info("Capture stopped")
+        // Stop capture stream and wait for completion
+        if let stream = stream {
+            do {
+                try await stream.stopCapture()
+                logger.info("✅ Capture stopped successfully")
+            } catch {
+                logger.error("Failed to stop capture: \(error.localizedDescription)")
             }
         }
         stream = nil
@@ -150,10 +166,10 @@ class RecorderEngine: ObservableObject {
         audioRecorder.stop()
         cameraManager.stop()
         
-        Task {
-            await movieWriter.stop()
-            logger.info("Recording saved to: \(self.lastRecordingURL?.path ?? "unknown")")
-        }
+        // Wait for movie writer to finish writing
+        await movieWriter.stop()
+        logger.info("Recording saved to: \(self.lastRecordingURL?.path ?? "unknown")")
+        print("✅ RECORDING SAVED: \(self.lastRecordingURL?.path ?? "unknown")")
     }
 }
 

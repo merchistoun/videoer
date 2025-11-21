@@ -58,6 +58,20 @@
     "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.swiftdeps",
     "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.dia"
   },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/KeyboardMonitor.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraOverlayWindowController.dia"
+  },
   "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift": {
     "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.d",
     "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swift.o",

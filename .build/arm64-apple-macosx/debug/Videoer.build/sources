@@ -6,6 +6,8 @@
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/RecorderEngine.swift
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/StreamOutput.swift
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/InputMonitor.swift
+/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/KeyboardMonitor.swift
+/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraOverlayWindowController.swift
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/ContentView.swift
 /Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/DrawingOverlayView.swift
