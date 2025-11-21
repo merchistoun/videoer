@@ -104,15 +104,12 @@ class DrawingOverlayWindowController: NSObject {
             }
             .store(in: &cancellables)
         
-        // Make window key when Shift is held to receive mouse events
+        // Make window visible when Shift is held (but don't make key)
         inputMonitor.$isShiftHeld
             .receive(on: DispatchQueue.main)
-            .sink { [weak window] isHeld in
+            .sink { isHeld in
                 if isHeld {
-                    print("🎨 OVERLAY: Making window key for drawing")
-                    NSApp.activate(ignoringOtherApps: true)
-                    window?.makeKeyAndOrderFront(nil)
-                    print("🎨 OVERLAY: Window is key: \(window?.isKeyWindow ?? false)")
+                    print("🎨 OVERLAY: Shift held, window should be visible")
                 }
             }
             .store(in: &cancellables)
@@ -127,7 +124,7 @@ class DrawingOverlayWindowController: NSObject {
             NSApp.activate(ignoringOtherApps: true)
             self.updateFrame()
             window.orderFrontRegardless()
-            // Don't make key initially to keep main window key for event monitoring
+            // Don't make key to avoid interfering with other windows
             print("🎨 OVERLAY: Window shown and ordered front")
         }
         inputMonitor.start()
