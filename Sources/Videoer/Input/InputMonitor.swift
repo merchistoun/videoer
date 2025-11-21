@@ -1,5 +1,8 @@
 import Cocoa
+import Combine
 import OSLog
+import CoreGraphics
+import SwiftUI
 
 class InputMonitor: ObservableObject {
     @Published var clickPosition: CGPoint?
@@ -7,116 +10,138 @@ class InputMonitor: ObservableObject {
     @Published var isDragging: Bool = false
     @Published var isEnabled: Bool = false
     @Published var isShiftHeld: Bool = false
+    @Published var isMouseDown: Bool = false
+    @Published var drawingColor: Color = .blue
     
+    private var shiftTimer: Timer?
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var flagsMonitor: Any?
     private let logger = Logger(subsystem: "com.merchistoun.Videoer", category: "InputMonitor")
+    var redrawCallback: (() -> Void)?
     
     func start() {
-        let eventMask = (1 << CGEventType.leftMouseDown.rawValue) |
-                        (1 << CGEventType.leftMouseUp.rawValue) |
-                        (1 << CGEventType.leftMouseDragged.rawValue)
+        self.isEnabled = true
         
-        guard let eventTap = CGEvent.tapCreate(
+        // Monitor Shift key (requires Accessibility permissions)
+        flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            print("🎨 NSEvent monitor fired: \(event.modifierFlags)")
+            self?.handleFlagsChanged(event)
+        }
+        
+        // Monitor mouse events using CGEvent tap (requires Accessibility permissions)
+        let eventMask = (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue) | (1 << CGEventType.mouseMoved.rawValue)
+        if let eventTap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
-            options: .listenOnly,
+            options: .defaultTap, // Consume events when Shift is held
             eventsOfInterest: CGEventMask(eventMask),
             callback: { proxy, type, event, refcon in
                 let monitor = Unmanaged<InputMonitor>.fromOpaque(refcon!).takeUnretainedValue()
-                monitor.handle(event: event, type: type)
-                return Unmanaged.passUnretained(event)
+                return monitor.handleMouseEvent(event: event, type: type)
             },
             userInfo: Unmanaged.passUnretained(self).toOpaque()
-        ) else {
-            logger.error("Failed to create event tap. Check Accessibility permissions.")
-            return
+        ) {
+            self.eventTap = eventTap
+            let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, eventTap, 0)
+            CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
+            CGEvent.tapEnable(tap: eventTap, enable: true)
+            self.runLoopSource = runLoopSource
+            print("🎨 MOUSE TAP: CGEvent tap created successfully")
+        } else {
+            print("🎨 MOUSE TAP: FAILED to create CGEvent tap - check Accessibility permissions")
         }
         
-        self.eventTap = eventTap
-        let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, eventTap, 0)
-        CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
-        CGEvent.tapEnable(tap: eventTap, enable: true)
-        self.runLoopSource = runLoopSource
-        self.isEnabled = true
-        
-        // Monitor Shift key
-        flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handleFlagsChanged(event)
-        }
-        
-        NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handleFlagsChanged(event)
-            return event
-        }
-        
-        logger.info("Input monitor started")
+        print("🎨 INPUT MONITOR: Started - Accessibility permissions check")
+        logger.info("Input monitor started - checking for Accessibility permissions")
     }
     
     func stop() {
+        if let flagsMonitor = flagsMonitor {
+            NSEvent.removeMonitor(flagsMonitor)
+        }
+        flagsMonitor = nil
+        
         if let eventTap = eventTap {
             CGEvent.tapEnable(tap: eventTap, enable: false)
             if let runLoopSource = runLoopSource {
                 CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
             }
         }
-        
-        if let flagsMonitor = flagsMonitor {
-            NSEvent.removeMonitor(flagsMonitor)
-        }
-        
         eventTap = nil
         runLoopSource = nil
-        flagsMonitor = nil
+        
+        // Reset state
         isEnabled = false
+        isShiftHeld = false
+        isDragging = false
+        isMouseDown = false
+        dragPath = []
+        clickPosition = nil
     }
     
     private func handleFlagsChanged(_ event: NSEvent) {
+        guard isEnabled else { return }
         let newShiftState = event.modifierFlags.contains(.shift)
         DispatchQueue.main.async {
-            self.isShiftHeld = newShiftState
-            // Clear drawing when Shift is released
-            if !newShiftState {
-                self.dragPath = []
-                self.clickPosition = nil
-                self.isDragging = false
+            if newShiftState != self.isShiftHeld {
+                self.isShiftHeld = newShiftState
+                if newShiftState {
+                    // Start drawing mode, but don't set initial point yet
+                    self.isDragging = true
+                    print("🎨 DRAWING MODE: Shift pressed, ready to draw")
+                } else {
+                    // Clear drawing when Shift is released
+                    self.dragPath = []
+                    self.clickPosition = nil
+                    self.isDragging = false
+                    self.redrawCallback?() // Redraw to clear the view
+                    print("🎨 DRAWING CLEARED: Shift released")
+                }
             }
         }
     }
     
-    private func handle(event: CGEvent, type: CGEventType) {
-        let location = event.location
-        
-        DispatchQueue.main.async {
-            // Only handle drawing if Shift is held
-            guard self.isShiftHeld else {
-                return
-            }
-            
-            switch type {
-            case .leftMouseDown:
-                self.clickPosition = location
-                self.isDragging = false
-                self.dragPath = [location]
-                
-            case .leftMouseDragged:
-                self.isDragging = true
-                self.dragPath.append(location)
-                
-            case .leftMouseUp:
-                self.isDragging = false
-                // Keep path visible briefly after mouse up while Shift is still held
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    if !self.isShiftHeld {
-                        self.dragPath = []
-                        self.clickPosition = nil
+    private func handleMouseEvent(event: CGEvent, type: CGEventType) -> Unmanaged<CGEvent>? {
+        guard isEnabled else { return Unmanaged.passUnretained(event) }
+        if isShiftHeld {
+            // Consume mouse events when Shift is held
+            let location = event.location
+            DispatchQueue.main.async {
+                switch type {
+                case .leftMouseDown:
+                    self.isMouseDown = true
+                    if self.isDragging && self.dragPath.isEmpty {
+                        // Start drawing from mouse down position
+                        self.clickPosition = location
+                        self.dragPath = [location]
+                        print("🎨 DRAWING STARTED: Mouse down at \(location)")
+                        self.redrawCallback?()
                     }
+                case .leftMouseUp:
+                    self.isMouseDown = false
+                    print("🎨 MOUSE UP: Drawing paused")
+                case .mouseMoved, .leftMouseDragged:
+                    if self.isDragging && self.isMouseDown {
+                        if self.dragPath.isEmpty {
+                            // First move while mouse down: start drawing
+                            self.clickPosition = location
+                            self.dragPath = [location]
+                            print("🎨 DRAWING STARTED: First move at \(location)")
+                        } else {
+                            // Continue drawing
+                            self.dragPath.append(location)
+                            print("🎨 DRAWING: Added point at \(location), total points: \(self.dragPath.count)")
+                        }
+                        self.redrawCallback?()
+                    }
+                default:
+                    break
                 }
-                
-            default:
-                break
             }
+            return nil // Consume the event
+        } else {
+            return Unmanaged.passUnretained(event) // Pass through
         }
     }
 }

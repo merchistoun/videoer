@@ -1,0 +1,11 @@
+# Xcode
+.DS_Store
+/build
+/*.xcodeproj
+xcuserdata/
+DerivedData/
+.idea/
+*.xcworkspace
+
+# Swift Package Manager
+.build/

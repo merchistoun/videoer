@@ -75,12 +75,8 @@ struct ContentView: View {
             .font(.caption)
             .padding(.bottom, 5)
             
-            Toggle("Enable Drawing (Hold Shift to draw)", isOn: Binding(
-                get: { appManager.inputMonitor.isEnabled },
-                set: { appManager.toggleDrawing($0) }
-            ))
-            .toggleStyle(.switch)
-            .padding()
+            ColorPicker("Drawing Color", selection: $appManager.inputMonitor.drawingColor)
+                .padding(.horizontal)
             
             if recorderEngine.isRecording {
                 Text("Recording...")

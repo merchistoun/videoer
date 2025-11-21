@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import ScreenCaptureKit
+@preconcurrency import ScreenCaptureKit
 import OSLog
 
 class RecorderEngine: ObservableObject {
@@ -52,25 +52,31 @@ class RecorderEngine: ObservableObject {
         
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-            DispatchQueue.main.async {
+            await MainActor.run {
                 self.availableContent = content
                 self.selectedDisplay = content.displays.first
             }
         } catch {
             logger.error("Failed to get shareable content: \(error.localizedDescription)")
-            DispatchQueue.main.async {
+            await MainActor.run {
                 self.errorMessage = "Failed to access screen content. Please check Screen Recording permissions in System Settings."
             }
         }
     }
     
     private var stream: SCStream?
-    private let streamOutput = StreamOutput()
+    private let streamOutput: StreamOutput
     private let movieWriter = MovieWriter()
-    private let audioRecorder = AudioRecorder()
-    @Published var cameraManager = CameraManager()
+    @Published var cameraManager: CameraManager
+    let audioRecorder: AudioRecorder
+    
+    var drawingOverlayController: DrawingOverlayWindowController?
     
     init() {
+        self.streamOutput = StreamOutput()
+        self.cameraManager = CameraManager()
+        self.audioRecorder = AudioRecorder()
+        
         audioRecorder.delegate = self
         streamOutput.cameraManager = cameraManager
         streamOutput.recorderEngine = self
@@ -110,6 +116,12 @@ class RecorderEngine: ObservableObject {
             logger.error("Failed to start movie writer: \(error.localizedDescription)")
             errorMessage = "Failed to start recording: \(error.localizedDescription)"
             print("❌ FAILED TO START: \(error.localizedDescription)")
+            
+            // Stop monitors and hide overlay since recording failed
+            DispatchQueue.main.async {
+                self.drawingOverlayController?.stopInputMonitor()
+                self.drawingOverlayController?.hide()
+            }
             return
         }
         
@@ -125,18 +137,26 @@ class RecorderEngine: ObservableObject {
             stream = SCStream(filter: filter, configuration: configuration, delegate: nil)
             try stream?.addStreamOutput(streamOutput, type: .screen, sampleHandlerQueue: DispatchQueue(label: "com.merchistoun.Videoer.stream"))
             
+            // Start the stream
             stream?.startCapture { error in
                 if let error = error {
-                    self.logger.error("Stream error: \(error.localizedDescription)")
+                    self.logger.error("Failed to start capture: \(error.localizedDescription)")
                     DispatchQueue.main.async {
-                        self.errorMessage = "Capture failed: \(error.localizedDescription)"
-                        self.isRecording = false
+                        self.errorMessage = "Failed to start capture: \(error.localizedDescription)"
                         Task {
-                            await self.stopRecording() // Ensure cleanup
+                            await self.stopRecording()
                         }
                     }
                 } else {
-                    self.logger.info("Capture started")
+                    self.logger.info("Screen capture started")
+                    print("✅ Screen capture started")
+                    
+                    // Show drawing overlay during recording (must be on main thread)
+                    DispatchQueue.main.async {
+                        self.drawingOverlayController?.show()
+                        self.drawingOverlayController?.startInputMonitor()
+                    }
+                    
                     DispatchQueue.main.async {
                         self.isRecording = true
                     }
@@ -166,8 +186,15 @@ class RecorderEngine: ObservableObject {
         audioRecorder.stop()
         cameraManager.stop()
         
+        // Hide drawing overlay first
+        drawingOverlayController?.hide()
+        
+        // Stop input monitor
+        drawingOverlayController?.stopInputMonitor()
+        
         // Wait for movie writer to finish writing
         await movieWriter.stop()
+        
         logger.info("Recording saved to: \(self.lastRecordingURL?.path ?? "unknown")")
         print("✅ RECORDING SAVED: \(self.lastRecordingURL?.path ?? "unknown")")
     }

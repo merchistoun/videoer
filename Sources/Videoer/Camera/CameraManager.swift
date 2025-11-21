@@ -27,8 +27,15 @@ class CameraManager: NSObject, ObservableObject {
     }
     
     private func discoverCameras() {
+        let deviceTypes: [AVCaptureDevice.DeviceType]
+        if #available(macOS 14.0, *) {
+            deviceTypes = [.builtInWideAngleCamera, .external]
+        } else {
+            deviceTypes = [.builtInWideAngleCamera, .externalUnknown]
+        }
+        
         let discoverySession = AVCaptureDevice.DiscoverySession(
-            deviceTypes: [.builtInWideAngleCamera, .externalUnknown],
+            deviceTypes: deviceTypes,
             mediaType: .video,
             position: .unspecified
         )
