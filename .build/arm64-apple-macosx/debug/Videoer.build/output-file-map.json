@@ -1,0 +1,103 @@
+{
+  "": {
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/master.swiftdeps"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/AppManager.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AppManager.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AppManager.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AppManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AppManager.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AppManager.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Camera/CameraManager.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraManager.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraManager.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraManager.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraManager.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Camera/SegmentationService.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/SegmentationService.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/SegmentationService.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/SegmentationService~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/SegmentationService.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/SegmentationService.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/AudioRecorder.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AudioRecorder.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AudioRecorder.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AudioRecorder~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AudioRecorder.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/AudioRecorder.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/MovieWriter.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/MovieWriter.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/MovieWriter.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/MovieWriter~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/MovieWriter.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/MovieWriter.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/RecorderEngine.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/RecorderEngine.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Core/StreamOutput.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/StreamOutput.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/Input/InputMonitor.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/InputMonitor.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/CameraPreviewView.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/CameraPreviewView.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/ContentView.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/ContentView.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/DrawingOverlayView.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayView.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/DrawingOverlayWindowController.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayWindowController.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayWindowController.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayWindowController~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayWindowController.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/DrawingOverlayWindowController.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/UI/OverlayWindowController.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/OverlayWindowController.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/OverlayWindowController.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/OverlayWindowController~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/OverlayWindowController.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/OverlayWindowController.dia"
+  },
+  "/Users/tim/Projects/merchistoun/videoer/Sources/Videoer/VideoerApp.swift": {
+    "dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/VideoerApp.d",
+    "object": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/VideoerApp.swift.o",
+    "swiftmodule": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/VideoerApp~partial.swiftmodule",
+    "swift-dependencies": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/VideoerApp.swiftdeps",
+    "diagnostics": "/Users/tim/Projects/merchistoun/videoer/.build/arm64-apple-macosx/debug/Videoer.build/VideoerApp.dia"
+  }
+}
