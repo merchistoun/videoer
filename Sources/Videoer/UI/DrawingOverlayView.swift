@@ -8,25 +8,19 @@ struct DrawingOverlayView: View {
     
     var body: some View {
         ZStack {
-            // Draw Path (only when Shift is held)
-            if monitor.isShiftHeld && !monitor.dragPath.isEmpty {
-                let transformedPath = monitor.dragPath.map(convertToLocalPoint)
-                Path { path in
-                    path.addLines(transformedPath)
+            // Draw Paths (only when Shift is held)
+            if monitor.isShiftHeld && !monitor.drawingPaths.isEmpty {
+                ForEach(monitor.drawingPaths.indices, id: \.self) { pathIndex in
+                    let pathPoints = monitor.drawingPaths[pathIndex]
+                    let transformedPath = pathPoints.map(convertToLocalPoint)
+                    Path { path in
+                        path.addLines(transformedPath)
+                    }
+                    .stroke(Color(monitor.drawingColor), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
                 }
-                .stroke(Color.blue, style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-            }
-            // Draw Click (only when Shift is held)
-            if monitor.isShiftHeld, let click = monitor.clickPosition {
-                let transformedClick = convertToLocalPoint(click)
-                Circle()
-                    .fill(Color.blue.opacity(0.5))
-                    .frame(width: 40, height: 40)
-                    .position(x: transformedClick.x, y: transformedClick.y)
-                    .transition(.opacity)
             }
         }
-        .id(monitor.dragPath.count) // Force redraw when path changes
+        .id(monitor.drawingPaths.flatMap { $0 }.count) // Force redraw when paths change
         .background(Color.clear)
         .ignoresSafeArea()
         .contentShape(Rectangle()) // ensure gestures cover full surface

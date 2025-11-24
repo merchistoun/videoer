@@ -9,32 +9,26 @@ class DrawingNSView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         
-        guard let monitor = monitor, monitor.isShiftHeld, !monitor.dragPath.isEmpty else { return }
+        guard let monitor = monitor, monitor.isShiftHeld, !monitor.drawingPaths.isEmpty else { return }
         
-        // Draw the path
+        // Draw all paths
         NSColor(monitor.drawingColor).setStroke()
-        let path = NSBezierPath()
-        path.lineWidth = 10
-        path.lineCapStyle = .round
-        path.lineJoinStyle = .round
         
-        for (index, point) in monitor.dragPath.enumerated() {
-            let localPoint = convertToLocalPoint(point)
-            if index == 0 {
-                path.move(to: localPoint)
-            } else {
-                path.line(to: localPoint)
+        for pathPoints in monitor.drawingPaths {
+            let path = NSBezierPath()
+            path.lineWidth = 10
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            
+            for (index, point) in pathPoints.enumerated() {
+                let localPoint = convertToLocalPoint(point)
+                if index == 0 {
+                    path.move(to: localPoint)
+                } else {
+                    path.line(to: localPoint)
+                }
             }
-        }
-        path.stroke()
-        
-        // Draw click position
-        if let click = monitor.clickPosition {
-            let localClick = convertToLocalPoint(click)
-            NSColor(monitor.drawingColor).withAlphaComponent(0.5).setFill()
-            let circleRect = NSRect(x: localClick.x - 20, y: localClick.y - 20, width: 40, height: 40)
-            let circlePath = NSBezierPath(ovalIn: circleRect)
-            circlePath.fill()
+            path.stroke()
         }
     }
     
@@ -72,7 +66,7 @@ class DrawingOverlayWindowController: NSObject {
         
         window.isOpaque = false
         window.backgroundColor = .clear // Transparent background
-        window.level = .floating // Higher level to ensure visibility
+        window.level = .statusBar // Above menu bar
         window.hasShadow = false
         
         // Ensure overlay appears on all spaces and full‑screen apps
@@ -80,6 +74,7 @@ class DrawingOverlayWindowController: NSObject {
         
         // Test: simple window background without NSHostingView
         let drawingView = DrawingNSView(frame: NSRect(x: 0, y: 0, width: 100, height: 100)) // Frame will be set by window
+        drawingView.autoresizingMask = [.width, .height]
         drawingView.monitor = inputMonitor
         window.contentView = drawingView
         self.drawingView = drawingView
@@ -107,9 +102,10 @@ class DrawingOverlayWindowController: NSObject {
         // Make window visible when Shift is held (but don't make key)
         inputMonitor.$isShiftHeld
             .receive(on: DispatchQueue.main)
-            .sink { isHeld in
+            .sink { [weak self] isHeld in
                 if isHeld {
-                    print("🎨 OVERLAY: Shift held, window should be visible")
+                    self?.window?.orderFront(nil)
+                    print("🎨 OVERLAY: Shift held, window ordered front")
                 }
             }
             .store(in: &cancellables)

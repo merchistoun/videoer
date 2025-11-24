@@ -144,20 +144,14 @@ struct CameraPositioningView: View {
                             DragGesture()
                                 .onChanged { value in
                                     isDragging = true
-                                    // Constrain drag to image bounds
-                                    dragPosition = CGPoint(
-                                        x: max(imageRect.minX, min(imageRect.maxX, value.location.x)),
-                                        y: max(imageRect.minY, min(imageRect.maxY, value.location.y))
-                                    )
+                                    // Allow dragging anywhere in the view
+                                    dragPosition = value.location
                                 }
                                 .onEnded { value in
                                     isDragging = false
                                     // Convert view position to normalized coordinates using image bounds
-                                    let constrainedPos = CGPoint(
-                                        x: max(imageRect.minX, min(imageRect.maxX, value.location.x)),
-                                        y: max(imageRect.minY, min(imageRect.maxY, value.location.y))
-                                    )
-                                    let normalizedPos = viewToNormalizedPosition(constrainedPos, imageRect: imageRect)
+                                    // Don't clamp - allow positions outside the image rect
+                                    let normalizedPos = viewToNormalizedPosition(value.location, imageRect: imageRect)
                                     recorderEngine.cameraOverlayPosition = normalizedPos
                                 }
                         )

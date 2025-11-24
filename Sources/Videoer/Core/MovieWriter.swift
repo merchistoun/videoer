@@ -28,7 +28,7 @@ class MovieWriter {
             ]
             
             videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
-            videoInput?.expectsMediaDataInRealTime = false  // Try without real-time mode
+            videoInput?.expectsMediaDataInRealTime = true  // Real-time screen capture
             
             let audioSettings: [String: Any] = [
                 AVFormatIDKey: kAudioFormatMPEG4AAC,
@@ -148,10 +148,18 @@ class MovieWriter {
             return
         }
         
-        startSessionIfNeeded(at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        // Copy the sample buffer to avoid issues with reused buffers
+        var copiedBuffer: CMSampleBuffer?
+        CMSampleBufferCreateCopy(allocator: kCFAllocatorDefault, sampleBuffer: sampleBuffer, sampleBufferOut: &copiedBuffer)
+        guard let buffer = copiedBuffer else {
+            logger.error("❌ Failed to copy sample buffer")
+            return
+        }
+        
+        startSessionIfNeeded(at: CMSampleBufferGetPresentationTimeStamp(buffer))
         
         if assetWriter?.status == .writing {
-            if input.append(sampleBuffer) {
+            if input.append(buffer) {
                 frameCount += 1
                 if frameCount == 1 {
                     logger.info("✅ First video frame written!")

@@ -5,8 +5,7 @@ import CoreGraphics
 import SwiftUI
 
 class InputMonitor: ObservableObject {
-    @Published var clickPosition: CGPoint?
-    @Published var dragPath: [CGPoint] = []
+    @Published var drawingPaths: [[CGPoint]] = []
     @Published var isDragging: Bool = false
     @Published var isEnabled: Bool = false
     @Published var isShiftHeld: Bool = false
@@ -76,24 +75,21 @@ class InputMonitor: ObservableObject {
         isShiftHeld = false
         isDragging = false
         isMouseDown = false
-        dragPath = []
-        clickPosition = nil
+        drawingPaths = []
     }
     
     private func handleFlagsChanged(_ event: NSEvent) {
-        guard isEnabled else { return }
         let newShiftState = event.modifierFlags.contains(.shift)
         DispatchQueue.main.async {
             if newShiftState != self.isShiftHeld {
                 self.isShiftHeld = newShiftState
                 if newShiftState {
-                    // Start drawing mode, but don't set initial point yet
+                    // Start drawing mode
                     self.isDragging = true
                     print("🎨 DRAWING MODE: Shift pressed, ready to draw")
                 } else {
                     // Clear drawing when Shift is released
-                    self.dragPath = []
-                    self.clickPosition = nil
+                    self.drawingPaths = []
                     self.isDragging = false
                     self.redrawCallback?() // Redraw to clear the view
                     print("🎨 DRAWING CLEARED: Shift released")
@@ -111,28 +107,20 @@ class InputMonitor: ObservableObject {
                 switch type {
                 case .leftMouseDown:
                     self.isMouseDown = true
-                    if self.isDragging && self.dragPath.isEmpty {
-                        // Start drawing from mouse down position
-                        self.clickPosition = location
-                        self.dragPath = [location]
-                        print("🎨 DRAWING STARTED: Mouse down at \(location)")
+                    if self.isDragging {
+                        // Start new path
+                        self.drawingPaths.append([location])
+                        // print("🎨 DRAWING STARTED: New path at \(location)")
                         self.redrawCallback?()
                     }
                 case .leftMouseUp:
                     self.isMouseDown = false
                     print("🎨 MOUSE UP: Drawing paused")
                 case .mouseMoved, .leftMouseDragged:
-                    if self.isDragging && self.isMouseDown {
-                        if self.dragPath.isEmpty {
-                            // First move while mouse down: start drawing
-                            self.clickPosition = location
-                            self.dragPath = [location]
-                            print("🎨 DRAWING STARTED: First move at \(location)")
-                        } else {
-                            // Continue drawing
-                            self.dragPath.append(location)
-                            print("🎨 DRAWING: Added point at \(location), total points: \(self.dragPath.count)")
-                        }
+                    if self.isDragging && self.isMouseDown, let lastIndex = self.drawingPaths.indices.last {
+                        // Continue the last path
+                        self.drawingPaths[lastIndex].append(location)
+                        // print("🎨 DRAWING: Added point at \(location), path \(lastIndex) has \(self.drawingPaths[lastIndex].count) points")
                         self.redrawCallback?()
                     }
                 default:

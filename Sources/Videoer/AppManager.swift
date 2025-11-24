@@ -8,40 +8,42 @@ class AppManager: ObservableObject {
     
     let overlayController: OverlayWindowController
     let drawingOverlayController: DrawingOverlayWindowController
-    let cameraOverlayController: CameraOverlayWindowController
     
     private var cancellables = Set<AnyCancellable>()
     
     init() {
         // Use the camera manager from recorderEngine, not a separate instance
-        self.overlayController = OverlayWindowController(cameraManager: recorderEngine.cameraManager)
+        self.overlayController = OverlayWindowController(cameraManager: recorderEngine.cameraManager, recorderEngine: recorderEngine)
         self.drawingOverlayController = DrawingOverlayWindowController(
             inputMonitor: inputMonitor,
             displayProvider: { [weak recorderEngine] in
                 recorderEngine?.selectedDisplay
             }
         )
-        self.cameraOverlayController = CameraOverlayWindowController(
-            recorderEngine: recorderEngine,
-            cameraManager: recorderEngine.cameraManager
-        )
         
         // Connect drawing overlay to recorder engine
-        recorderEngine.drawingOverlayController = drawingOverlayController
+        // recorderEngine.drawingOverlayController = drawingOverlayController // Not needed anymore
         
-        // Drawing overlay will be shown/hidden by recorder engine during recording
-        // drawingOverlayController.show() // Removed: only show during recording
+        // Drawing overlay will be shown/hidden by input monitor state
+        // drawingOverlayController.show() // Removed: only show when drawing is enabled
 
         // Start monitors
-        // inputMonitor.start() // Moved to recording start
+        inputMonitor.start()
         keyboardMonitor.start()
         
-        // Watch Caps Lock to toggle camera
-        keyboardMonitor.$isCapsLockOn
-            .sink { [weak self] isOn in
-                self?.recorderEngine.isCameraEnabled = isOn
+        // Watch camera enabled state to show/hide overlay
+        recorderEngine.$isCameraEnabled
+            .sink { [weak self] isEnabled in
+                if isEnabled {
+                    self?.overlayController.show()
+                } else {
+                    self?.overlayController.hide()
+                }
             }
             .store(in: &cancellables)
+        
+        // Drawing overlay will be controlled by UI toggle directly
+        // Removed automatic start/stop to avoid initialization loops
         
         // Keep overlay aligned with selected display
         recorderEngine.$selectedDisplay
@@ -55,7 +57,14 @@ class AppManager: ObservableObject {
         overlayController.show()
     }
     
-    func showCameraPositioning() {
-        cameraOverlayController.show()
+    func toggleDrawing(_ enabled: Bool) {
+        inputMonitor.isEnabled = enabled
+        if enabled {
+            inputMonitor.start()
+            drawingOverlayController.show()
+        } else {
+            inputMonitor.stop()
+            drawingOverlayController.hide()
+        }
     }
 }
