@@ -14,6 +14,7 @@ struct VideoerApp: App {
                 }
         }
         .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
         .commands {
             SidebarCommands()
         }

@@ -6,6 +6,7 @@ struct ContentView: View {
     @EnvironmentObject var recorderEngine: RecorderEngine
     
     @State private var colorPanelDelegate = ColorPanelDelegate()
+    @State private var currentDrawingColor: Color = .blue
     
     var body: some View {
         VStack(spacing: 20) {
@@ -22,7 +23,6 @@ struct ContentView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .padding(.horizontal)
             }
             
             HStack {
@@ -35,24 +35,25 @@ struct ContentView: View {
                         appManager.toggleDrawing(newValue)
                     }
             }
-            .padding(.horizontal)
             
             VStack(alignment: .leading) {
                 Text("Camera Size: \(Int(recorderEngine.cameraOverlayScale * 100))%")
+                    .padding(.leading, 40)
                 Slider(value: $recorderEngine.cameraOverlayScale, in: 0.1...1.0, step: 0.05)
-                    .padding(.horizontal)
+                    .padding(.horizontal, 40)
             }
-            .padding(.horizontal)
             
             HStack {
                 Text("Drawing Color:")
+                Circle()
+                    .fill(currentDrawingColor)
+                    .frame(width: 20, height: 20)
                 Button("Choose Color") {
                     NSColorPanel.shared.color = NSColor(appManager.inputMonitor.drawingColor)
                     NSColorPanel.shared.makeKeyAndOrderFront(nil)
                 }
                 .buttonStyle(.bordered)
             }
-            .padding(.horizontal)
             
             if let error = recorderEngine.errorMessage {
                 Text(error)
@@ -60,13 +61,17 @@ struct ContentView: View {
                     .font(.caption)
             }
         }
-        .frame(minWidth: 400, minHeight: 300)
+        .frame(width: 400, height: 300)
         .background(VisualEffectView(material: .hudWindow, blendingMode: .behindWindow))
         .task {
             await recorderEngine.refreshAvailableContent()
         }
         .onAppear {
-            colorPanelDelegate.onColorChange = { appManager.inputMonitor.drawingColor = $0 }
+            currentDrawingColor = appManager.inputMonitor.drawingColor
+            colorPanelDelegate.onColorChange = { 
+                self.currentDrawingColor = $0
+                self.appManager.inputMonitor.drawingColor = $0
+            }
         }
     }
 }
