@@ -8,4 +8,6 @@ DerivedData/
 *.xcworkspace
 
 # Swift Package Manager
-.build/
+.build
+.vscode
+.swiftpm

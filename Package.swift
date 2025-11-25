@@ -15,10 +15,7 @@ let package = Package(
         .executableTarget(
             name: "Videoer",
             dependencies: [],
-            path: "Sources/Videoer",
-            resources: [
-                .process("Resources")
-            ]
+            path: "Sources/Videoer"
         )
     ]
 )

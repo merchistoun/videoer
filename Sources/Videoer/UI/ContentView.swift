@@ -1,5 +1,6 @@
 import SwiftUI
-import ScreenCaptureKit
+import AVFoundation
+import AppKit
 
 struct ContentView: View {
     @EnvironmentObject var appManager: AppManager
@@ -7,6 +8,7 @@ struct ContentView: View {
     
     @State private var colorPanelDelegate = ColorPanelDelegate()
     @State private var currentDrawingColor: Color = .blue
+    @State private var hasActivatedWindow = false
     
     var body: some View {
         VStack(spacing: 20) {
@@ -60,17 +62,29 @@ struct ContentView: View {
                     .foregroundColor(.red)
                     .font(.caption)
             }
+            
+            if let inputError = appManager.inputMonitor.errorMessage {
+                Text(inputError)
+                    .foregroundColor(.red)
+                    .font(.caption)
+            }
         }
         .frame(width: 400, height: 300)
         .background(VisualEffectView(material: .hudWindow, blendingMode: .behindWindow))
-        .task {
-            await recorderEngine.refreshAvailableContent()
-        }
         .onAppear {
             currentDrawingColor = appManager.inputMonitor.drawingColor
             colorPanelDelegate.onColorChange = { 
                 self.currentDrawingColor = $0
                 self.appManager.inputMonitor.drawingColor = $0
+            }
+            
+            if !hasActivatedWindow {
+                hasActivatedWindow = true
+                // Bring the app window to the front once it has appeared.
+                DispatchQueue.main.async {
+                    NSApp.activate(ignoringOtherApps: true)
+                    NSApp.windows.first(where: { $0.isVisible })?.makeKeyAndOrderFront(nil)
+                }
             }
         }
     }

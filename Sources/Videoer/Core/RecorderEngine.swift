@@ -1,13 +1,9 @@
 import Foundation
 import SwiftUI
-@preconcurrency import ScreenCaptureKit
 import OSLog
 
 class RecorderEngine: ObservableObject {
     @Published var isCameraEnabled: Bool = false
-    @Published var availableContent: SCShareableContent?
-    @Published var selectedDisplay: SCDisplay?
-    @Published var selectedWindow: SCWindow?
     @Published var errorMessage: String?
     
     // Camera overlay position (global screen coordinates)
@@ -47,21 +43,6 @@ class RecorderEngine: ObservableObject {
             _cameraOverlayScale = Published(initialValue: scale)
         } else {
             _cameraOverlayScale = Published(initialValue: 0.25)
-        }
-    }
-    
-    func refreshAvailableContent() async {
-        do {
-            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-            await MainActor.run {
-                self.availableContent = content
-                self.selectedDisplay = content.displays.first
-            }
-        } catch {
-            logger.error("Failed to get shareable content: \(error.localizedDescription)")
-            await MainActor.run {
-                self.errorMessage = "Failed to access screen content. Please check Screen Recording permissions in System Settings."
-            }
         }
     }
 }

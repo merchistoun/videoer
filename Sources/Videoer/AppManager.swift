@@ -16,9 +16,7 @@ class AppManager: ObservableObject {
         self.overlayController = OverlayWindowController(cameraManager: recorderEngine.cameraManager, recorderEngine: recorderEngine)
         self.drawingOverlayController = DrawingOverlayWindowController(
             inputMonitor: inputMonitor,
-            displayProvider: { [weak recorderEngine] in
-                recorderEngine?.selectedDisplay
-            }
+            displayProvider: { NSScreen.main }
         )
         
         // Connect drawing overlay to recorder engine
@@ -44,13 +42,6 @@ class AppManager: ObservableObject {
         
         // Drawing overlay will be controlled by UI toggle directly
         // Removed automatic start/stop to avoid initialization loops
-        
-        // Keep overlay aligned with selected display
-        recorderEngine.$selectedDisplay
-            .sink { [weak self] _ in
-                self?.drawingOverlayController.updateFrame()
-            }
-            .store(in: &cancellables)
     }
     
     func showOverlay() {

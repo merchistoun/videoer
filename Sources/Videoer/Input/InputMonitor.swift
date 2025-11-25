@@ -48,6 +48,7 @@ class InputMonitor: ObservableObject {
             }
         }
     }
+    @Published var errorMessage: String?
     
     private var shiftTimer: Timer?
     private var eventTap: CFMachPort?
@@ -94,8 +95,14 @@ class InputMonitor: ObservableObject {
             CGEvent.tapEnable(tap: eventTap, enable: true)
             self.runLoopSource = runLoopSource
             print("🎨 MOUSE TAP: CGEvent tap created successfully")
+            DispatchQueue.main.async {
+                self.errorMessage = nil
+            }
         } else {
             print("🎨 MOUSE TAP: FAILED to create CGEvent tap - check Accessibility permissions")
+            DispatchQueue.main.async {
+                self.errorMessage = "Drawing requires Accessibility permissions. Please add Videoer to Accessibility in System Settings > Privacy & Security > Accessibility."
+            }
         }
         
         print("🎨 INPUT MONITOR: Started - Accessibility permissions check")

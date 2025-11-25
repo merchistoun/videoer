@@ -45,11 +45,11 @@ class DrawingNSView: NSView {
 class DrawingOverlayWindowController: NSObject {
     private var window: NSWindow?
     private let inputMonitor: InputMonitor
-    private let displayProvider: () -> SCDisplay?
+    private let displayProvider: () -> NSScreen?
     private var cancellables: Set<AnyCancellable> = []
     private weak var drawingView: DrawingNSView?
     
-    init(inputMonitor: InputMonitor, displayProvider: @escaping () -> SCDisplay?) {
+    init(inputMonitor: InputMonitor, displayProvider: @escaping () -> NSScreen?) {
         self.inputMonitor = inputMonitor
         self.displayProvider = displayProvider
         super.init()
@@ -136,7 +136,7 @@ class DrawingOverlayWindowController: NSObject {
     func updateFrame() {
         DispatchQueue.main.async { [weak self] in
             guard let self, let window = self.window else { return }
-            let screen = self.targetScreen() ?? NSScreen.main
+            let screen = self.targetScreen ?? NSScreen.main
             if let screen = screen {
                 window.setFrame(screen.frame, display: true)
                 
@@ -153,13 +153,7 @@ class DrawingOverlayWindowController: NSObject {
         inputMonitor.stop()
     }
     
-    private func targetScreen() -> NSScreen? {
-        guard let displayID = displayProvider()?.displayID else { return nil }
-        return NSScreen.screens.first { screen in
-            if let screenNumber = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID {
-                return screenNumber == displayID
-            }
-            return false
-        }
+    private var targetScreen: NSScreen? {
+        return displayProvider()
     }
 }
