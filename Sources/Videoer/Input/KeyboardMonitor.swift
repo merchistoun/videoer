@@ -108,7 +108,7 @@ class KeyboardMonitor: ObservableObject {
         }
         
         // Pass through all other events
-        return Unmanaged.passRetained(event)
+        return Unmanaged.passUnretained(event)
     }
     
     deinit {

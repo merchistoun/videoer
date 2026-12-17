@@ -14,10 +14,7 @@ class AppManager: ObservableObject {
     init() {
         // Use the camera manager from recorderEngine, not a separate instance
         self.overlayController = OverlayWindowController(cameraManager: recorderEngine.cameraManager, recorderEngine: recorderEngine)
-        self.drawingOverlayController = DrawingOverlayWindowController(
-            inputMonitor: inputMonitor,
-            displayProvider: { NSScreen.main }
-        )
+        self.drawingOverlayController = DrawingOverlayWindowController(inputMonitor: inputMonitor)
         
         // Connect drawing overlay to recorder engine
         // recorderEngine.drawingOverlayController = drawingOverlayController // Not needed anymore
@@ -25,9 +22,17 @@ class AppManager: ObservableObject {
         // Drawing overlay will be shown/hidden by input monitor state
         // drawingOverlayController.show() // Removed: only show when drawing is enabled
 
-        // Start monitors
-        inputMonitor.start()
+        // Start monitors. The input (drawing) monitor is NOT started here: it is
+        // started/stopped only by the drawing overlay via toggleDrawing(_:).
         keyboardMonitor.start()
+        
+        // InputMonitor is a nested ObservableObject, so SwiftUI won't see its
+        // changes through AppManager on its own. Forward the properties the UI
+        // reads (the Drawing Mode toggle and the error text).
+        inputMonitor.$isEnabled.removeDuplicates().map { _ in () }
+            .merge(with: inputMonitor.$errorMessage.map { _ in () })
+            .sink { [weak self] in self?.objectWillChange.send() }
+            .store(in: &cancellables)
         
         // Watch camera enabled state to show/hide overlay
         recorderEngine.$isCameraEnabled
@@ -49,12 +54,10 @@ class AppManager: ObservableObject {
     }
     
     func toggleDrawing(_ enabled: Bool) {
-        inputMonitor.isEnabled = enabled
+        // show()/hide() start and stop the input monitor.
         if enabled {
-            inputMonitor.start()
             drawingOverlayController.show()
         } else {
-            inputMonitor.stop()
             drawingOverlayController.hide()
         }
     }

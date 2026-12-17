@@ -32,12 +32,16 @@ class OverlayWindowController: NSObject {
     private func setupWindow() {
         if window != nil { return }
         
-        let window = NSWindow(
+        // Non-activating panel so it can float over other apps' full-screen
+        // spaces (a plain NSWindow can't while we're a regular Dock app).
+        let window = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 300),
-            styleMask: [.borderless, .resizable],
+            styleMask: [.borderless, .resizable, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
+        window.isFloatingPanel = true
+        window.hidesOnDeactivate = false
         
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -47,8 +51,14 @@ class OverlayWindowController: NSObject {
         window.isMovableByWindowBackground = true
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         
-        let view = CameraPreviewView(cameraManager: cameraManager)
-        window.contentView = NSHostingView(rootView: view)
+        // Wrap the SwiftUI preview in a container that takes every click and
+        // turns it into a window drag, so the whole image is a drag handle.
+        let hosting = NSHostingView(rootView: CameraPreviewView(cameraManager: cameraManager))
+        let container = DragContainerView(frame: window.contentRect(forFrameRect: window.frame))
+        hosting.frame = container.bounds
+        hosting.autoresizingMask = [.width, .height]
+        container.addSubview(hosting)
+        window.contentView = container
         
         self.window = window
         
@@ -87,6 +97,10 @@ class OverlayWindowController: NSObject {
     
     private func updateWindowPosition(position: CGPoint) {
         guard let window = window else { return }
+        // windowDidMove publishes the window's own origin back to us. Don't
+        // re-apply it, or we fight the system's live drag (which made the
+        // window jump relative to the cursor when crossing screens).
+        guard window.frame.origin != position else { return }
         isUpdatingPosition = true
         window.setFrameOrigin(position)
         DispatchQueue.main.async {
@@ -98,5 +112,37 @@ class OverlayWindowController: NSObject {
         if isUpdatingPosition { return }
         guard let window = notification.object as? NSWindow else { return }
         recorderEngine.cameraOverlayPosition = window.frame.origin
+    }
+}
+
+/// Content view for the camera overlay: swallows all clicks (so SwiftUI never
+/// sees them) and drags the window from wherever the user clicked. The drag is
+/// done by hand in global screen coordinates so the grab point stays under the
+/// cursor, including when crossing between displays.
+final class DragContainerView: NSView {
+    private var windowDrag = ManualWindowDrag()
+    
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        // `point` is in the superview's coordinate system.
+        frame.contains(point) ? self : nil
+    }
+    
+    // The overlay is never the key window, so accept the first click.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    
+    override func mouseDown(with event: NSEvent) {
+        if let window { windowDrag.begin(window) }
+    }
+    
+    override func mouseDragged(with event: NSEvent) {
+        if let window { windowDrag.drag(window) }
+    }
+    
+    override func mouseUp(with event: NSEvent) {
+        windowDrag.end()
+    }
+    
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .openHand)
     }
 }

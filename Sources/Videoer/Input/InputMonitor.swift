@@ -67,8 +67,14 @@ class InputMonitor: ObservableObject {
         }
     }
     
+    /// True while the global key monitor / mouse event tap are installed.
+    private var isRunning: Bool { flagsMonitor != nil || eventTap != nil }
+    
+    /// Installs the global monitors. Safe to call repeatedly: a second call
+    /// while already running does nothing, so listeners never stack up.
     func start() {
-        self.isEnabled = true
+        if !isEnabled { isEnabled = true }
+        guard !isRunning else { return }
         
         // Monitor Shift key (requires Accessibility permissions)
         flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
@@ -77,7 +83,7 @@ class InputMonitor: ObservableObject {
         }
         
         // Monitor mouse events using CGEvent tap (requires Accessibility permissions)
-        let eventMask = (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue) | (1 << CGEventType.mouseMoved.rawValue)
+        let eventMask = (1 << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.leftMouseUp.rawValue) | (1 << CGEventType.leftMouseDragged.rawValue) | (1 << CGEventType.mouseMoved.rawValue)
         if let eventTap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
@@ -120,12 +126,13 @@ class InputMonitor: ObservableObject {
             if let runLoopSource = runLoopSource {
                 CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
             }
+            CFMachPortInvalidate(eventTap)
         }
         eventTap = nil
         runLoopSource = nil
         
         // Reset state
-        isEnabled = false
+        if isEnabled { isEnabled = false }
         isShiftHeld = false
         isDragging = false
         isMouseDown = false
@@ -133,7 +140,10 @@ class InputMonitor: ObservableObject {
     }
     
     private func handleFlagsChanged(_ event: NSEvent) {
-        let newShiftState = event.modifierFlags.contains(.shift)
+        updateShiftState(event.modifierFlags.contains(.shift))
+    }
+    
+    private func updateShiftState(_ newShiftState: Bool) {
         DispatchQueue.main.async {
             if newShiftState != self.isShiftHeld {
                 self.isShiftHeld = newShiftState
@@ -153,8 +163,24 @@ class InputMonitor: ObservableObject {
     }
     
     private func handleMouseEvent(event: CGEvent, type: CGEventType) -> Unmanaged<CGEvent>? {
+        // macOS disables taps that are slow or interrupted; turn it back on.
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let eventTap { CGEvent.tapEnable(tap: eventTap, enable: true) }
+            return Unmanaged.passUnretained(event)
+        }
         guard isEnabled else { return Unmanaged.passUnretained(event) }
-        if isShiftHeld {
+        
+        // Read Shift from the event itself. The session tap sees events bound
+        // for every app, including this one (the NSEvent global monitor does
+        // not see keys while Videoer is frontmost).
+        let shiftDown = event.flags.contains(.maskShift)
+        if type == .flagsChanged {
+            updateShiftState(shiftDown)
+            return Unmanaged.passUnretained(event)
+        }
+        if shiftDown != isShiftHeld { updateShiftState(shiftDown) }
+        
+        if shiftDown {
             // Consume mouse events when Shift is held
             let location = event.location
             DispatchQueue.main.async {
