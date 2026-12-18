@@ -5,6 +5,7 @@ import AppKit
 struct ContentView: View {
     @EnvironmentObject var appManager: AppManager
     @EnvironmentObject var recorderEngine: RecorderEngine
+    @Environment(\.openWindow) private var openWindow
     
     @State private var colorPanelDelegate = ColorPanelDelegate()
     @State private var currentDrawingColor: Color = .blue
@@ -74,6 +75,10 @@ struct ContentView: View {
         .frame(width: 400, height: 300)
         .background(VisualEffectView(material: .hudWindow, blendingMode: .behindWindow))
         .onAppear {
+            // Lets the Dock icon reopen this window after it has been closed.
+            let openWindow = openWindow
+            AppDelegate.openMainWindow = { openWindow(id: AppDelegate.mainWindowID) }
+            
             currentDrawingColor = appManager.inputMonitor.drawingColor
             colorPanelDelegate.onColorChange = { 
                 self.currentDrawingColor = $0

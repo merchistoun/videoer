@@ -6,7 +6,7 @@ struct VideoerApp: App {
     @StateObject private var appManager = AppManager()
     
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: AppDelegate.mainWindowID) {
             ContentView()
                 .environmentObject(appManager)
                 .environmentObject(appManager.recorderEngine)
@@ -15,11 +15,19 @@ struct VideoerApp: App {
         .windowResizability(.contentSize)
         .commands {
             SidebarCommands()
+            // One control window only: no File > New Window (Cmd-N).
+            CommandGroup(replacing: .newItem) {}
         }
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    static let mainWindowID = "main"
+    
+    /// Opens a fresh main window. Set by ContentView from SwiftUI's
+    /// openWindow action (AppKit has no way to recreate a SwiftUI window).
+    static var openMainWindow: (() -> Void)?
+    
     func applicationWillFinishLaunching(_ notification: Notification) {
         // When run as a bare executable (`swift run`) there is no app bundle,
         // so macOS treats us as a background tool: no Dock icon, no menu bar.
@@ -30,17 +38,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
     
-    /// Dock icon clicked: bring the main window to the front.
+    /// Dock icon clicked: bring the main window back, reopening it if it was
+    /// closed. (The overlay panels count as visible windows, so macOS's own
+    /// "reopen a window" behaviour never kicks in.)
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         NSApp.activate()
-        // The overlays (and the colour picker) are panels; the main window isn't.
-        let mainWindows = NSApp.windows.filter { !($0 is NSPanel) && $0.canBecomeMain }
-        guard !mainWindows.isEmpty else {
-            return true // Window was closed: let SwiftUI open a new one.
+        // The overlays (and the colour picker) are panels; the main window
+        // isn't. A closed SwiftUI window can linger in NSApp.windows, hidden
+        // and unusable, so only count ones that are shown or minimised.
+        let mainWindow = NSApp.windows.first {
+            !($0 is NSPanel) && $0.canBecomeMain && ($0.isVisible || $0.isMiniaturized)
         }
-        for window in mainWindows {
-            if window.isMiniaturized { window.deminiaturize(nil) }
-            window.makeKeyAndOrderFront(nil)
+        if let mainWindow {
+            if mainWindow.isMiniaturized { mainWindow.deminiaturize(nil) }
+            mainWindow.makeKeyAndOrderFront(nil)
+        } else if let openMainWindow = Self.openMainWindow {
+            openMainWindow()
+        } else {
+            return true // Fall back to SwiftUI's default handling.
         }
         return false
     }

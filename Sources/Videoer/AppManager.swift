@@ -4,7 +4,6 @@ import Combine
 class AppManager: ObservableObject {
     let recorderEngine = RecorderEngine()
     var inputMonitor = InputMonitor()
-    let keyboardMonitor = KeyboardMonitor()
     
     let overlayController: OverlayWindowController
     let drawingOverlayController: DrawingOverlayWindowController
@@ -22,9 +21,8 @@ class AppManager: ObservableObject {
         // Drawing overlay will be shown/hidden by input monitor state
         // drawingOverlayController.show() // Removed: only show when drawing is enabled
 
-        // Start monitors. The input (drawing) monitor is NOT started here: it is
-        // started/stopped only by the drawing overlay via toggleDrawing(_:).
-        keyboardMonitor.start()
+        // The input (drawing) monitor is NOT started here: it is started and
+        // stopped only by the drawing overlay via toggleDrawing(_:).
         
         // InputMonitor is a nested ObservableObject, so SwiftUI won't see its
         // changes through AppManager on its own. Forward the properties the UI

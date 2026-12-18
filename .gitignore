@@ -11,3 +11,6 @@ DerivedData/
 .build
 .vscode
 .swiftpm
+
+# App bundle is assembled by scripts/build-app.sh
+/Videoer.app

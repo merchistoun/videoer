@@ -8,16 +8,22 @@
 	<string>com.merchistoun.Videoer</string>
 	<key>CFBundleName</key>
 	<string>Videoer</string>
+	<key>CFBundleDisplayName</key>
+	<string>Videoer</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.video</string>
 	<key>NSCameraUsageDescription</key>
-	<string>This app uses the camera for overlay functionality.</string>
+	<string>Videoer shows your webcam as an overlay on screen.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

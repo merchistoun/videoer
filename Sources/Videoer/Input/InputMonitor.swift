@@ -57,6 +57,8 @@ class InputMonitor: ObservableObject {
     private let logger = Logger(subsystem: "com.merchistoun.Videoer", category: "InputMonitor")
     var redrawCallback: (() -> Void)?
     
+    private var activationObserver: NSObjectProtocol?
+    
     init() {
         // Load persisted color
         if let hex = UserDefaults.standard.string(forKey: "drawingColor"),
@@ -65,21 +67,30 @@ class InputMonitor: ObservableObject {
         } else {
             _drawingColor = Published(initialValue: .blue)
         }
+        
+        // Permission is usually granted in System Settings while drawing is
+        // on; retry the event tap when the user switches back to Videoer.
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self, self.isEnabled, self.eventTap == nil else { return }
+            self.start()
+        }
     }
     
-    /// True while the global key monitor / mouse event tap are installed.
-    private var isRunning: Bool { flagsMonitor != nil || eventTap != nil }
-    
-    /// Installs the global monitors. Safe to call repeatedly: a second call
-    /// while already running does nothing, so listeners never stack up.
+    /// Installs the global monitors. Safe to call repeatedly: once running a
+    /// second call does nothing, so listeners never stack up. If the event tap
+    /// couldn't be created (no Accessibility permission yet), calling again
+    /// retries it.
     func start() {
         if !isEnabled { isEnabled = true }
-        guard !isRunning else { return }
+        guard eventTap == nil else { return }
         
-        // Monitor Shift key (requires Accessibility permissions)
-        flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            print("🎨 NSEvent monitor fired: \(event.modifierFlags)")
-            self?.handleFlagsChanged(event)
+        // Monitor Shift key (backup for the event tap's own Shift detection)
+        if flagsMonitor == nil {
+            flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+                self?.handleFlagsChanged(event)
+            }
         }
         
         // Monitor mouse events using CGEvent tap (requires Accessibility permissions)
@@ -106,6 +117,10 @@ class InputMonitor: ObservableObject {
             }
         } else {
             print("🎨 MOUSE TAP: FAILED to create CGEvent tap - check Accessibility permissions")
+            // Ask macOS to show its Accessibility prompt (with a button that
+            // opens System Settings). Only shown if not already granted.
+            let promptKey = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+            _ = AXIsProcessTrustedWithOptions([promptKey: true] as CFDictionary)
             DispatchQueue.main.async {
                 self.errorMessage = "Drawing requires Accessibility permissions. Please add Videoer to Accessibility in System Settings > Privacy & Security > Accessibility."
             }
